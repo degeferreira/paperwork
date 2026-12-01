@@ -5,7 +5,7 @@ tags: meta
 ```space-lua
 -- priority: 2
 function paperwork.desktopConnection()
-  return clientStore.get("personal-paperwork.desktop.v1")
+  return clientStore.get("personal-hub.desktop.v1") or clientStore.get("personal-paperwork.desktop.v1")
 end
 function paperwork.waitLocalPage(page)
   if not paperwork.desktopConnection() then return end
