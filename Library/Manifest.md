@@ -1,7 +1,7 @@
 ---
 tags: meta/library
 name: Library/Paperwork/Manifest
-version: 0.2.2-go
+version: 0.2.3-go
 files:
   - "Daily and Zotero.md"
   - "Daily.md"
@@ -11,7 +11,7 @@ files:
   - "Scripts/Documents.js"
   - "Templates/Literature.md"
 asset_hashes:
-  "Daily and Zotero.md": c2e5142dbbb332c67280d9cc7801ab04fc06441e051ad51b984c21e1c66f2b40
+  "Daily and Zotero.md": 894efb3e60cf7b21743a4e437d6ec67f431c1a100d3356a58a601d4d51b0c815
   "Daily.md": 6efdc4e150fa7df984325beaca93e21252f9caba98a892097ba1a434d372be19
   "Home.md": 64d01e645dd967c8d7399aa540fc34a9f517641a00b0b1e1de37bc86f59a4ab6
   "Paperwork.md": d9d0c6c792262f214c9098b78a95c0c3f63410b6276aeeb58b033ff9fec81c3a

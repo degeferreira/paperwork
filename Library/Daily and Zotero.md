@@ -152,22 +152,18 @@ function paperwork.zotero()
 end
 
 function paperwork.daily()
-  if paperwork.desktopConnection() then
-    local day = js.window.Intl.DateTimeFormat("sv-SE", {timeZone = "America/Sao_Paulo"}).format(js.new(js.window.Date))
-    local page = "Daily/" .. day
-    if not space.pageExists(page) then
-      local ok, err = pcall(space.readPage, page)
-      if not ok then
-        if not tostring(err):lower():find("not found", 1, true) then error("Não foi possível verificar a Daily local; nenhuma nota foi sobrescrita.") end
-        space.writePage(page, "---\ntype: daily\ndate: " .. day .. "\n---\n\n# " .. day ..
-          '\n\n## Diário\n\n')
-      end
+  -- Work in the current Space, independently of the integration bridge.
+  local day = js.window.Intl.DateTimeFormat("sv-SE", {timeZone = "America/Sao_Paulo"}).format(js.new(js.window.Date))
+  local page = "Daily/" .. day
+  if not space.pageExists(page) then
+    local ok, err = pcall(space.readPage, page)
+    if not ok then
+      if not tostring(err):lower():find("not found", 1, true) then error("Não foi possível verificar a Daily local; nenhuma nota foi sobrescrita.") end
+      space.writePage(page, "---\ntype: daily\ndate: " .. day .. "\n---\n\n# " .. day ..
+        '\n\n## Diário\n\n')
     end
-    editor.navigate(page)
-    return
   end
-  local result = paperwork.call("daily/open", "POST")
-  editor.navigate(result.path)
+  editor.navigate(page)
 end
 
 function paperwork.dailyButton()
