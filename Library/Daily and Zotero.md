@@ -4,6 +4,41 @@ tags: meta
 
 ```space-lua
 -- priority: 2
+-- Keep the synchronization marker in Markdown; only its presentation changes.
+function paperwork.taskSyncLabel(body)
+  local ok, task = pcall(function() return js.tolua(js.window.JSON.parse(body)) end)
+  if not ok or type(task) ~= "table" then
+    return "Metadados de sincronização inválidos"
+  end
+  local id = tonumber(task.id)
+  if id and id > 0 and id % 1 == 0 then
+    return "Tarefa sincronizada com Vikunja"
+  end
+  return "Tarefa aguardando sincronização com Vikunja"
+end
+
+function paperwork.taskSyncBadge(body)
+  return dom.span {
+    __rawText = paperwork.taskSyncLabel(body),
+    style = "font-size:.8em;opacity:.75;margin-inline-start:.5em",
+    title = "Vínculo da tarefa com Vikunja. Os metadados são preservados na nota."
+  }
+end
+
+syntax.define {
+  name = "PaperworkTaskSync",
+  mode = "inline",
+  -- Consume the separator too, before Markdown's built-in HTML comment parser.
+  startMarker = "[ \\t]+<!--\\s*sb-task:",
+  endMarker = "\\s*-->",
+  renderWidget = function(body)
+    return widget.html(paperwork.taskSyncBadge(body))
+  end,
+  renderHtml = function(body)
+    return paperwork.taskSyncBadge(body)
+  end
+}
+
 function paperwork.desktopConnection()
   return clientStore.get("personal-hub.desktop.v1") or clientStore.get("personal-paperwork.desktop.v1")
 end

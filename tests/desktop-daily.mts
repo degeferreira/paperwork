@@ -99,13 +99,36 @@ env.set("net", new LuaTable({ proxyFetch: fn((url: string, options: any) => {
 }; }) }));
 
 const base = fileURLToPath(new URL("../", import.meta.url));
-for (const name of [upstream+"/libraries/Library/Std/APIs/Command.md", upstream+"/libraries/Library/Std/APIs/Widget.md", upstream+"/libraries/Library/Std/APIs/DOM.md", base+"Library/Paperwork.md", base+"Library/Daily and Zotero.md"]) {
+for (const name of [upstream+"/libraries/Library/Std/APIs/Command.md", upstream+"/libraries/Library/Std/APIs/Widget.md", upstream+"/libraries/Library/Std/APIs/DOM.md", upstream+"/libraries/Library/Std/APIs/Syntax.md", base+"Library/Paperwork.md", base+"Library/Daily and Zotero.md"]) {
  for (const match of readFileSync(name,"utf8").matchAll(/```space-lua\n([\s\S]*?)\n```/g)) {
   const ast = parseBlock(match[1], {ref:name}); const tl=new LuaEnv(); tl.setLocal("_GLOBAL",env);
   await evalStatement(ast,new LuaEnv(env),new LuaStackFrame(tl,ast.ctx));
  }
 }
 const run = (code:string) => evalExpression(parseExpressionString(code),env,LuaStackFrame.createWithGlobalEnv(env));
+assert.equal(await run(`paperwork.taskSyncLabel('{"id":160,"origin":"fixture"}')`), "Tarefa sincronizada com Vikunja");
+assert.equal(await run(`paperwork.taskSyncLabel('{"origin":"fixture"}')`), "Tarefa aguardando sincronização com Vikunja");
+assert.equal(await run(`paperwork.taskSyncLabel('broken')`), "Metadados de sincronização inválidos");
+assert.equal(await run(`paperwork.taskSyncLabel('{"id":0}')`), "Tarefa aguardando sincronização com Vikunja");
+assert.equal(await run(`paperwork.taskSyncLabel('null')`), "Metadados de sincronização inválidos");
+// Use the installed extension's registered patterns, rather than duplicating them.
+const syntaxRegistration = registered.map(args => args.map(arg => luaValueToJS(arg))).find(args => args[0]?.[0] === "syntaxExtensions");
+assert(syntaxRegistration, "Task syntax must be registered");
+const syntaxSpec = syntaxRegistration[1];
+const badge = await syntaxSpec.renderWidget('{"id":160,"origin":"fixture"}');
+assert.equal(badge._isWidget, true);
+assert(badge.html.children.includes("Tarefa sincronizada com Vikunja"));
+assert(!JSON.stringify(badge.html).includes("fixture"), "Badge must not expose synchronization JSON");
+const { buildExtendedMarkdownLanguage } = await import(pathToFileURL(`${upstream}/client/markdown_parser/parser.ts`).href);
+const language = buildExtendedMarkdownLanguage({PaperworkTaskSync: syntaxSpec});
+for (const state of [" ", "x"]) {
+  const text = `- [${state}] Minha tarefa <!-- sb-task:{"id":160,"origin":"fixture"} -->`;
+  const tree = language.parser.parse(text);
+  assert(tree.toString().includes("PaperworkTaskSync("), "Task marker must render as custom syntax, not an HTML comment");
+  assert.equal(tree.length, text.length, "Source text must remain intact");
+}
+assert(!language.parser.parse("Texto <!-- outro comentário -->").toString().includes("PaperworkTaskSync"));
+assert(!language.parser.parse('`<!-- sb-task:{"id":160} -->`').toString().includes("PaperworkTaskSync"));
 localStore.set("personal-hub.desktop.v1",{server:"https://desktop.example.test",token:"synthetic"});
 console.log("Desktop detected:", await run("paperwork.desktopConnection() ~= nil"));
 await run("paperwork.daily()");
