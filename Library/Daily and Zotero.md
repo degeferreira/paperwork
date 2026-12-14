@@ -21,7 +21,9 @@ function paperwork.taskSyncBadge(body)
   return dom.span {
     class = "pw-task-sync-label",
     __rawText = paperwork.taskSyncLabel(body),
-    style = "display:inline-block;font-family:var(--editor-monospace-font, var(--ui-font, monospace));font-size:calc(.8em - 1pt);letter-spacing:-.035em;line-height:1.5;color:var(--subtle-color);background:color-mix(in srgb, currentColor 7%, transparent);border:1px solid color-mix(in srgb, currentColor 12%, transparent);border-radius:.45em;padding:.12em .6em;vertical-align:baseline",
+    -- List lines have a negative hanging indent. Inline-blocks inherit it,
+    -- pulling their first line outside their box unless explicitly reset.
+    style = "display:inline-block;text-indent:0;text-align:start;font-family:var(--editor-monospace-font, var(--ui-font, monospace));font-size:calc(.8em - 1pt);letter-spacing:-.035em;line-height:1.5;color:var(--subtle-color);background:color-mix(in srgb, currentColor 7%, transparent);border:1px solid color-mix(in srgb, currentColor 12%, transparent);border-radius:.45em;padding:.12em .6em;vertical-align:baseline",
     title = "Vínculo da tarefa com Vikunja. Os metadados são preservados na nota."
   }
 end
@@ -246,6 +248,7 @@ slashCommand.define {name = "cite", description = "Buscar Zotero e inserir cita�
   background: transparent !important;
   padding: 0 !important;
   min-height: 0 !important;
+  text-indent: 0 !important;
   margin-inline-start: .85em !important;
 }
 ```

@@ -1,0 +1,11 @@
+import {EditorState} from '@codemirror/state';
+import {EditorView} from '@codemirror/view';
+import {buildExtendedMarkdownLanguage} from './client/markdown_parser/parser.ts';
+import {customSyntaxPlugin} from './client/codemirror/custom_syntax_widget.ts';
+import {listIndentPlugin} from './client/codemirror/list_indent.ts';
+import {listBulletPlugin} from './client/codemirror/list.ts';
+const w=window as any;
+const spec={name:'PaperworkTaskSync',mode:'inline',startMarker:'[ \\t]+<!--\\s*sb-task:',endMarker:'\\s*-->',renderClass:'pw-task-sync',renderWidget:()=>{const label=document.createElement('span'); label.className='pw-task-sync-label'; label.setAttribute('style',w.badgeStyle); label.textContent='Tarefa sincronizada com Vikunja';return {_isWidget:true,html:label};}};
+const client:any={clientSystem:{scriptsLoaded:true},config:{get:(key:string,fallback:any)=>key==='syntaxExtensions'?{PaperworkTaskSync:spec}:fallback},currentName:()=> 'Daily/Test',ui:{viewState:{uiOptions:{markdownSyntaxRendering:false}}},widgetCache:{prewarmResult:(_key:any,cb:any)=>cb(),getCachedWidgetHeight:()=>-1,getCachedWidgetMeta:()=>undefined,setCachedWidgetMeta:()=>{}}};
+client.editorView=new EditorView({parent:document.querySelector('#sb-main')!,state:EditorState.create({doc:'Diário\n- [ ] Preciso ajeitar o syncthing <!-- sb-task:{"id":160} -->\n',selection:{anchor:0},extensions:[buildExtendedMarkdownLanguage({PaperworkTaskSync:spec as any}),customSyntaxPlugin(client),listBulletPlugin(),listIndentPlugin(),EditorView.lineWrapping]})});
+w.editor=client.editorView;
