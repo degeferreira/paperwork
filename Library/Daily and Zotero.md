@@ -20,13 +20,14 @@ end
 function paperwork.taskSyncBadge(body)
   return dom.span {
     __rawText = paperwork.taskSyncLabel(body),
-    style = "font-size:.8em;opacity:.75;margin-inline-start:.5em",
+    style = "font-family:var(--editor-monospace-font, var(--ui-font, monospace));font-size:calc(.8em - 1pt);color:var(--subtle-color);margin-inline-start:1em",
     title = "Vínculo da tarefa com Vikunja. Os metadados são preservados na nota."
   }
 end
 
 syntax.define {
   name = "PaperworkTaskSync",
+  renderClass = "pw-task-sync",
   mode = "inline",
   -- Consume the separator too, before Markdown's built-in HTML comment parser.
   startMarker = "[ \\t]+<!--\\s*sb-task:",
@@ -231,4 +232,15 @@ command.define {name = "Daily: Abrir hoje", run = paperwork.daily}
 command.define {name = "Vikunja: Sincronizar Daily atual", run = paperwork.syncDaily}
 command.define {name = "Zotero: Buscar biblioteca", run = paperwork.zotero}
 slashCommand.define {name = "cite", description = "Buscar Zotero e inserir citação APA com nota vinculada", run = paperwork.zotero}
+```
+
+```space-style
+/* A synchronization annotation follows the editor's own secondary typography. */
+#sb-main .cm-editor .sb-lua-directive-inline.pw-task-sync {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 0;
+}
 ```
