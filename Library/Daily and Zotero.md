@@ -19,8 +19,9 @@ end
 
 function paperwork.taskSyncBadge(body)
   return dom.span {
+    class = "pw-task-sync-label",
     __rawText = paperwork.taskSyncLabel(body),
-    style = "font-family:var(--editor-monospace-font, var(--ui-font, monospace));font-size:calc(.8em - 1pt);color:var(--subtle-color);margin-inline-start:1em",
+    style = "display:inline-block;font-family:var(--editor-monospace-font, var(--ui-font, monospace));font-size:calc(.8em - 1pt);letter-spacing:-.035em;line-height:1.5;color:var(--subtle-color);background:color-mix(in srgb, currentColor 7%, transparent);border:1px solid color-mix(in srgb, currentColor 12%, transparent);border-radius:.45em;padding:.12em .6em;vertical-align:baseline",
     title = "Vínculo da tarefa com Vikunja. Os metadados são preservados na nota."
   }
 end
@@ -235,12 +236,16 @@ slashCommand.define {name = "cite", description = "Buscar Zotero e inserir cita�
 ```
 
 ```space-style
-/* A synchronization annotation follows the editor's own secondary typography. */
-#sb-main .cm-editor .sb-lua-directive-inline.pw-task-sync {
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  padding: 0;
-  min-height: 0;
+/* Space the widget itself: margins inside it do not move its native frame.
+   Match its content as well, for clients that do not apply renderClass. */
+.cm-editor .sb-lua-directive-inline:has(> .pw-task-sync-label),
+.cm-editor .sb-lua-directive-inline.pw-task-sync {
+  display: inline !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  margin-inline-start: .85em !important;
 }
 ```
